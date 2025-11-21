@@ -33,10 +33,10 @@ function PageNotFound() {
   return (
     <StyledPageNotFound>
       <Box>
-        <Heading as="h1">
+        <Heading $as="h1">
           The page you are looking for could not be found 😢
         </Heading>
-        <button onClick={moveBack} size="large">
+        <button onClick={moveBack} $size="large">
           &larr; Go back
         </button>
       </Box>
