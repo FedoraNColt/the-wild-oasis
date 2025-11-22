@@ -4,7 +4,7 @@ import {
   getPathFromUrl,
   uploadImage,
 } from "./apiImages";
-import supabase from "./supabase";
+import supabase, { supabaseUrl } from "./supabase";
 
 const BUCKET = "cabins";
 
@@ -52,12 +52,14 @@ export async function deleteCabin(cabinId) {
 export async function createCabin(newCabin) {
   // https://ykietuljwfgtxwgfqhiv.supabase.co/storage/v1/object/public/cabin-images/cabin-001.jpg
 
+  const isDuplicate = newCabin?.image?.startsWith(supabaseUrl);
+
   // 1. Upload Image
-  const imagePath = await uploadImage(newCabin.image);
-  const imageUrl = getImageUrl(imagePath);
+  const imagePath = isDuplicate ? "" : await uploadImage(newCabin.image);
+  const imageUrl = isDuplicate ? newCabin.image : getImageUrl(imagePath);
 
   // 2. Create Cabin
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("cabins")
     .insert([{ ...newCabin, image: imageUrl }])
     .select()
@@ -66,26 +68,28 @@ export async function createCabin(newCabin) {
   // 3. Delete image if there was an error creating the cabin
   if (error) {
     console.error(error);
-    await deleteImage(imagePath);
+    if (!isDuplicate) await deleteImage(imagePath);
     throw new Error("Cabins could not be created.");
   }
+
+  return data;
 }
 
 export async function updateCabin(cabinId, newCabin) {
   const oldCabin = await fetchCabin(cabinId);
   const oldImageUrl = oldCabin?.image;
 
-  const imageUpdated = newCabin?.image !== oldImageUrl;
+  const isImageUpdated = newCabin?.image !== oldImageUrl;
 
   let newImagePath;
   let newImageUrl = oldImageUrl;
 
-  if (imageUpdated) {
+  if (isImageUpdated) {
     newImagePath = await uploadImage(newCabin.image);
     newImageUrl = getImageUrl(newImagePath);
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("cabins")
     .update({ ...newCabin, image: newImageUrl })
     .eq("id", cabinId)
@@ -98,10 +102,12 @@ export async function updateCabin(cabinId, newCabin) {
     throw new Error("Cabins could not be updated.");
   }
 
-  if (imageUpdated && oldImageUrl) {
+  if (isImageUpdated && oldImageUrl) {
     const oldImagePath = getPathFromUrl(oldImageUrl);
     if (oldImagePath) {
       await deleteImage(oldImagePath);
     }
   }
+
+  return data;
 }
