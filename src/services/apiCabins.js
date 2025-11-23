@@ -102,7 +102,14 @@ export async function updateCabin(cabinId, newCabin) {
     throw new Error("Cabins could not be updated.");
   }
 
-  if (isImageUpdated && oldImageUrl) {
+  const { data: cabinWithSameImage } = await supabase
+    .from("cabins")
+    .select("*")
+    .eq("image", oldImageUrl)
+    .select()
+    .single();
+
+  if (isImageUpdated && oldImageUrl && !cabinWithSameImage) {
     const oldImagePath = getPathFromUrl(oldImageUrl);
     if (oldImagePath) {
       await deleteImage(oldImagePath);
