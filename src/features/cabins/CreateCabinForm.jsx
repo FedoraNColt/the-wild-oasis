@@ -10,7 +10,7 @@ import FormRow from "../../ui/FormRow";
 import { useCreateCabin } from "./useCreateCabin";
 import { useUpdateCabin } from "./useUpdateCabin";
 
-function CreateCabinForm({ cabinToEdit = {} }) {
+function CreateCabinForm({ cabinToEdit = {}, onCloseModal }) {
   const { id: editId, ...restValues } = cabinToEdit;
   const isEditSession = Boolean(editId);
 
@@ -36,12 +36,22 @@ function CreateCabinForm({ cabinToEdit = {} }) {
           id: editId,
           newCabin: { ...data, image },
         },
-        { onSuccess: () => reset() }
+        {
+          onSuccess: () => {
+            reset();
+            onCloseModal?.();
+          },
+        }
       );
     } else {
       createCabin(
         { ...data, image: data.image[0] },
-        { onSuccess: () => reset() }
+        {
+          onSuccess: () => {
+            reset();
+            onCloseModal?.();
+          },
+        }
       );
     }
   }
@@ -50,7 +60,10 @@ function CreateCabinForm({ cabinToEdit = {} }) {
     // console.error(errors);
   }
   return (
-    <Form onSubmit={handleSubmit(onSubmit, onError)}>
+    <Form
+      onSubmit={handleSubmit(onSubmit, onError)}
+      $type={onCloseModal ? "modal" : "regular"}
+    >
       <FormRow label="Cabin Name" htmlFor="name" error={errors?.name?.message}>
         <Input
           disabled={isWorking}
@@ -146,11 +159,15 @@ function CreateCabinForm({ cabinToEdit = {} }) {
 
       <FormRow>
         {/* type is an HTML attribute! */}
-        <Button $variation="secondary" type="reset">
-          Reset
+        <Button
+          $variation="secondary"
+          type="reset"
+          onClick={() => onCloseModal?.()}
+        >
+          Cancel
         </Button>
         <Button disabled={isWorking}>
-          {isEditSession ? "Save Edit" : "Add cabin"}
+          {isEditSession ? "Save edits" : "Create new cabin"}
         </Button>
       </FormRow>
     </Form>

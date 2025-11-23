@@ -52,7 +52,9 @@ export async function deleteCabin(cabinId) {
 export async function createCabin(newCabin) {
   // https://ykietuljwfgtxwgfqhiv.supabase.co/storage/v1/object/public/cabin-images/cabin-001.jpg
 
-  const isDuplicate = newCabin?.image?.startsWith(supabaseUrl);
+  const isDuplicate =
+    typeof newCabin?.image === "string" &&
+    newCabin.image.startsWith(supabaseUrl);
 
   // 1. Upload Image
   const imagePath = isDuplicate ? "" : await uploadImage(newCabin.image);
