@@ -38,7 +38,13 @@ export async function deleteCabin(cabinId) {
   const oldCabin = await fetchCabin(cabinId);
   const oldImageUrl = oldCabin?.image;
   const oldImagePath = getPathFromUrl(oldImageUrl);
-  if (oldImagePath) {
+
+  const cabinsWithSameImage = await checkIfOtherCabinsWithSameImageExist(
+    oldImageUrl,
+    cabinId
+  );
+
+  if (oldImagePath && !cabinsWithSameImage) {
     await deleteImage(oldImagePath);
   }
 
@@ -104,19 +110,35 @@ export async function updateCabin(cabinId, newCabin) {
     throw new Error("Cabins could not be updated.");
   }
 
-  const { data: cabinWithSameImage } = await supabase
-    .from("cabins")
-    .select("*")
-    .eq("image", oldImageUrl)
-    .select()
-    .single();
+  const cabinsWithSameImage = await checkIfOtherCabinsWithSameImageExist(
+    oldImageUrl,
+    cabinId
+  );
 
-  if (isImageUpdated && oldImageUrl && !cabinWithSameImage) {
+  if (isImageUpdated && oldImageUrl && !cabinsWithSameImage) {
     const oldImagePath = getPathFromUrl(oldImageUrl);
     if (oldImagePath) {
       await deleteImage(oldImagePath);
+      console.log("delete");
     }
   }
 
   return data;
+}
+
+async function checkIfOtherCabinsWithSameImageExist(oldImageUrl, cabinId) {
+  const { data: cabinsWithSameImage, error: sameImgError } = await supabase
+    .from("cabins")
+    .select("id")
+    .eq("image", oldImageUrl)
+    .neq("id", cabinId);
+
+  console.log(cabinsWithSameImage);
+
+  if (sameImgError) {
+    console.error(sameImgError);
+    throw new Error("Could not check image usage now.");
+  }
+
+  return cabinsWithSameImage?.length !== 0;
 }

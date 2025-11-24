@@ -1,7 +1,7 @@
 import supabase, { supabaseUrl } from "./supabase";
 
 const BUCKET = "cabin-images";
-const BASE_URL = `${supabaseUrl}/storage/v1/object/public/${BUCKET}/`;
+const BASE_URL = `${supabaseUrl}/storage/v1/object/public/${BUCKET}`;
 
 export async function uploadImage(imageFile) {
   const imagePath = `${Math.random()}-${imageFile.name}`.replaceAll("/", "");
