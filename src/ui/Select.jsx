@@ -16,7 +16,9 @@ function Select({ options, onChange, type }) {
   return (
     <StyledSelect $type={type} onChange={onChange}>
       {options.map((option) => (
-        <option value={option.value}>{option.label}</option>
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
       ))}
     </StyledSelect>
   );

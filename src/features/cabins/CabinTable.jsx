@@ -47,11 +47,11 @@ function CabinTable() {
   const sortBy = searchParams?.get("sortBy") || "name-asc";
   const [field, direction] = sortBy.split("-");
   const modifier = direction === "asc" ? 1 : -1;
-  const sortedCabins = filteredCabins.sort(
-    (a, b) => modifier * (a[field] - b[field])
-  );
+  const sortedCabins =
+    filteredCabins?.sort((a, b) => modifier * (a[field] - b[field])) || [];
 
   if (isLoading) return <Spinner />;
+  if (!cabins.length) return <Empty resourceName="cabins" />;
 
   return (
     <Menus>

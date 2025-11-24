@@ -51,6 +51,7 @@ function Filter({ filterField, options }) {
         <FilterButton
           key={option.value}
           $active={option.value === currentFilterValue}
+          disabled={option.value === currentFilterValue}
           onClick={() => handleClick(option.value)}
         >
           {option.label}
