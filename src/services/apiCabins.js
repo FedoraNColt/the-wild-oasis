@@ -6,10 +6,8 @@ import {
 } from "./apiImages";
 import supabase, { supabaseUrl } from "./supabase";
 
-const BUCKET = "cabins";
-
 export async function fetchCabins() {
-  let { data, error } = await supabase.from(BUCKET).select("*");
+  let { data, error } = await supabase.from("cabins").select("*");
 
   if (error) {
     console.error(error);
@@ -48,7 +46,7 @@ export async function deleteCabin(cabinId) {
     await deleteImage(oldImagePath);
   }
 
-  const { error } = await supabase.from(BUCKET).delete().eq("id", cabinId);
+  const { error } = await supabase.from("cabins").delete().eq("id", cabinId);
   if (error) {
     console.error(error);
     throw new Error("Cabins could not be deleted.");
@@ -84,6 +82,7 @@ export async function createCabin(newCabin) {
 }
 
 export async function updateCabin(cabinId, newCabin) {
+  // 1. Check if the image is updated or not
   const oldCabin = await fetchCabin(cabinId);
   const oldImageUrl = oldCabin?.image;
   const isImageUpdated = newCabin?.image !== oldImageUrl;
@@ -91,11 +90,13 @@ export async function updateCabin(cabinId, newCabin) {
   let newImagePath;
   let newImageUrl = oldImageUrl;
 
+  // 2. Upload the new image
   if (isImageUpdated) {
     newImagePath = await uploadImage(newCabin.image);
     newImageUrl = getImageUrl(newImagePath);
   }
 
+  // 3. Update cabin with new image
   const { data, error } = await supabase
     .from("cabins")
     .update({ ...newCabin, image: newImageUrl })
@@ -109,11 +110,11 @@ export async function updateCabin(cabinId, newCabin) {
     throw new Error("Cabins could not be updated.");
   }
 
+  // 4. Check if other cabins use the same old image, if not, then delete
   const cabinsWithSameImage = await checkIfOtherCabinsWithSameImageExist(
     oldImageUrl,
     cabinId
   );
-
   if (isImageUpdated && oldImageUrl && !cabinsWithSameImage) {
     const oldImagePath = getPathFromUrl(oldImageUrl);
     if (oldImagePath) {
