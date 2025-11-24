@@ -86,7 +86,6 @@ export async function createCabin(newCabin) {
 export async function updateCabin(cabinId, newCabin) {
   const oldCabin = await fetchCabin(cabinId);
   const oldImageUrl = oldCabin?.image;
-
   const isImageUpdated = newCabin?.image !== oldImageUrl;
 
   let newImagePath;
@@ -119,7 +118,6 @@ export async function updateCabin(cabinId, newCabin) {
     const oldImagePath = getPathFromUrl(oldImageUrl);
     if (oldImagePath) {
       await deleteImage(oldImagePath);
-      console.log("delete");
     }
   }
 
