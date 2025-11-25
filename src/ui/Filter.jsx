@@ -42,6 +42,7 @@ function Filter({ filterField, options }) {
 
   function handleClick(filterValue) {
     searchParams.set(filterField, filterValue);
+    if (searchParams.has("page")) searchParams.set("page", 1);
     setSearchParams(searchParams);
   }
 

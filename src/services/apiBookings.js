@@ -1,32 +1,41 @@
+import { PAGE_SIZE } from "../utils/constances";
 import { getToday } from "../utils/helpers";
 import supabase from "./supabase";
 
-export async function getBookings(filter = null, sortBy = null) {
+export async function getBookings({ filter = null, sortBy = null, page }) {
   let query = supabase
     .from("bookings")
     .select(
-      "id, created_at, startDate, endDate, numNights, numGuests, status, totalPrice, cabins(name), guests(fullName, email)"
+      "id, created_at, startDate, endDate, numNights, numGuests, status, totalPrice, cabins(name), guests(fullName, email)",
+      { count: "exact" }
     );
 
-  // 1. Filter
+  // 1. filter
   if (filter) {
     query = query[filter?.method || "eq"](filter.field, filter.value);
   }
 
-  // 2. sortBy
+  // 2. sort
   if (sortBy) {
     query = query.order(sortBy.field, {
       ascending: sortBy.direction === "asc",
     });
   }
 
-  const { data, error } = await query;
+  // 3. pagination
+  if (page) {
+    const from = (page - 1) * PAGE_SIZE;
+    const to = page * PAGE_SIZE - 1;
+    query = query.range(from, to);
+  }
+
+  const { data, error, count } = await query;
 
   if (error) {
     console.error(error);
     throw new Error("Bookings could not be loaded.");
   }
-  return data;
+  return { data, count };
 }
 
 export async function getBooking(id) {
