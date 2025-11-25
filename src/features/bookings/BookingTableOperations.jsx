@@ -21,9 +21,9 @@ function BookingTableOperations() {
           { value: "startDate-asc", label: "Sort by Date (earlier first)" },
           {
             value: "totalPrice-desc",
-            label: "Sort by Amount (high first)",
+            label: "Sort by Amount (highest first)",
           },
-          { value: "totalPrice-asc", label: "Sort by Amount (low first)" },
+          { value: "totalPrice-asc", label: "Sort by Amount (lowest first)" },
         ]}
       />
     </TableOperations>
