@@ -36,8 +36,8 @@ const StyledList = styled.ul`
   box-shadow: var(--shadow-md);
   border-radius: var(--border-radius-md);
 
-  right: ${(props) => (props?.position?.x ? props.position.x : 0)}px;
-  top: ${(props) => (props?.position?.y ? props.position.y : 0)}px;
+  right: ${({ $position }) => ($position?.x ? $position.x : 0)}px;
+  top: ${({ $position }) => ($position?.y ? $position.y : 0)}px;
 `;
 
 const StyledButton = styled.button`
@@ -152,7 +152,7 @@ function List({ id, children }) {
   if (openId !== id) return null;
 
   return createPortal(
-    <StyledList position={position} ref={ref}>
+    <StyledList $position={position} ref={ref}>
       {children}
     </StyledList>,
     document.body
