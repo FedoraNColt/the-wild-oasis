@@ -107,7 +107,8 @@ export async function getStaysTodayActivity() {
   return data;
 }
 
-export async function updateBooking(id, obj) {
+export async function updateBooking({ id, obj }) {
+  console.log("updateBooking called with:", id, obj);
   const { data, error } = await supabase
     .from("bookings")
     .update(obj)
