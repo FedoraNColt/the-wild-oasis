@@ -15,7 +15,6 @@ import Checkbox from "../../ui/Checkbox";
 import { useEffect, useState } from "react";
 import { formatCurrency } from "../../utils/helpers";
 import { useSettings } from "../settings/useSettings";
-import { el } from "date-fns/locale";
 
 const Box = styled.div`
   /* Box */
