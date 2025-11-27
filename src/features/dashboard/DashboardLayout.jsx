@@ -1,4 +1,9 @@
 import styled from "styled-components";
+import { useRecentBookings } from "./useRecentBookings";
+import { useRecentStays } from "./useRecentStays";
+import Spinner from "../../ui/Spinner";
+import Stats from "./Stats";
+import { useCabins } from "../cabins/useCabins";
 
 const StyledDashboardLayout = styled.div`
   display: grid;
@@ -6,3 +11,26 @@ const StyledDashboardLayout = styled.div`
   grid-template-rows: auto 34rem auto;
   gap: 2.4rem;
 `;
+
+function DashboardLayout() {
+  const { bookings, isBookingsPending } = useRecentBookings();
+  const { stays, isStaysPending, confirmedStays, numDays } = useRecentStays();
+  const { cabins, isLoading } = useCabins();
+
+  if (isBookingsPending || isStaysPending || isLoading) return <Spinner />;
+  return (
+    <StyledDashboardLayout>
+      <Stats
+        bookings={bookings}
+        confirmedStays={confirmedStays}
+        numDays={numDays}
+        numCabins={cabins.length}
+      />
+      <div></div>
+      <div></div>
+      <div></div>
+    </StyledDashboardLayout>
+  );
+}
+
+export default DashboardLayout;
