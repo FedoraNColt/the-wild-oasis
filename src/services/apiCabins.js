@@ -6,6 +6,8 @@ import {
 } from "./apiImages";
 import supabase, { supabaseUrl } from "./supabase";
 
+const CABIN_IMAGES_BUCKET = "cabin-images";
+
 export async function fetchCabins() {
   let { data, error } = await supabase.from("cabins").select("*");
 
@@ -35,7 +37,7 @@ export async function fetchCabin(id) {
 export async function deleteCabin(cabinId) {
   const oldCabin = await fetchCabin(cabinId);
   const oldImageUrl = oldCabin?.image;
-  const oldImagePath = getPathFromUrl(oldImageUrl);
+  const oldImagePath = getPathFromUrl(oldImageUrl, CABIN_IMAGES_BUCKET);
 
   const cabinsWithSameImage = await checkIfOtherCabinsWithSameImageExist(
     oldImageUrl,
@@ -43,7 +45,7 @@ export async function deleteCabin(cabinId) {
   );
 
   if (oldImagePath && !cabinsWithSameImage) {
-    await deleteImage(oldImagePath);
+    await deleteImage(oldImagePath, CABIN_IMAGES_BUCKET);
   }
 
   const { error } = await supabase.from("cabins").delete().eq("id", cabinId);
@@ -61,8 +63,12 @@ export async function createCabin(newCabin) {
     newCabin.image.startsWith(supabaseUrl);
 
   // 1. Upload Image
-  const imagePath = isDuplicate ? "" : await uploadImage(newCabin.image);
-  const imageUrl = isDuplicate ? newCabin.image : getImageUrl(imagePath);
+  const imagePath = isDuplicate
+    ? ""
+    : await uploadImage(newCabin.image, CABIN_IMAGES_BUCKET);
+  const imageUrl = isDuplicate
+    ? newCabin.image
+    : getImageUrl(imagePath, CABIN_IMAGES_BUCKET);
 
   // 2. Create Cabin
   const { data, error } = await supabase
@@ -74,7 +80,7 @@ export async function createCabin(newCabin) {
   // 3. Delete image if there was an error creating the cabin
   if (error) {
     console.error(error);
-    if (!isDuplicate) await deleteImage(imagePath);
+    if (!isDuplicate) await deleteImage(imagePath, CABIN_IMAGES_BUCKET);
     throw new Error("Cabins could not be created.");
   }
 
@@ -92,8 +98,8 @@ export async function updateCabin(cabinId, newCabin) {
 
   // 2. Upload the new image
   if (isImageUpdated) {
-    newImagePath = await uploadImage(newCabin.image);
-    newImageUrl = getImageUrl(newImagePath);
+    newImagePath = await uploadImage(newCabin.image, CABIN_IMAGES_BUCKET);
+    newImageUrl = getImageUrl(newImagePath, CABIN_IMAGES_BUCKET);
   }
 
   // 3. Update cabin with new image
@@ -106,7 +112,7 @@ export async function updateCabin(cabinId, newCabin) {
 
   if (error) {
     console.error(error);
-    if (newImagePath) await deleteImage(newImagePath);
+    if (newImagePath) await deleteImage(newImagePath, CABIN_IMAGES_BUCKET);
     throw new Error("Cabins could not be updated.");
   }
 
@@ -116,9 +122,9 @@ export async function updateCabin(cabinId, newCabin) {
     cabinId
   );
   if (isImageUpdated && oldImageUrl && !cabinsWithSameImage) {
-    const oldImagePath = getPathFromUrl(oldImageUrl);
+    const oldImagePath = getPathFromUrl(oldImageUrl, CABIN_IMAGES_BUCKET);
     if (oldImagePath) {
-      await deleteImage(oldImagePath);
+      await deleteImage(oldImagePath, CABIN_IMAGES_BUCKET);
     }
   }
 

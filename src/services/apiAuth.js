@@ -1,4 +1,7 @@
+import { getImageUrl, uploadImage } from "./apiImages";
 import supabase from "./supabase";
+
+const AVATAR_IMAGES_BUCKET = "avatars";
 
 export async function login({ email, password }) {
   let { data, error } = await supabase.auth.signInWithPassword({
@@ -46,4 +49,32 @@ export async function signup({ fullName, email, password }) {
   }
 
   return data;
+}
+
+export async function updateUser({ password, fullName, avatar }) {
+  let updatedData;
+  if (password) updatedData = { password };
+  if (fullName) updatedData = { data: { fullName } };
+
+  const { data: updatedUser, error } = await supabase.auth.updateUser(
+    updatedData
+  );
+  console.log(updatedUser);
+  if (error) {
+    console.error(error);
+    throw new Error("There was an error while updating the account info.");
+  }
+
+  if (!avatar) return updatedUser;
+  const avatarPath = await uploadImage(avatar, AVATAR_IMAGES_BUCKET);
+  const avatarUrl = getImageUrl(avatarPath, AVATAR_IMAGES_BUCKET);
+  updatedData = { data: { avatar: avatarUrl } };
+
+  const { data: updatedUserWithAvatar, error: avatarError } =
+    await supabase.auth.updateUser(updatedData);
+  if (avatarError) {
+    console.error(avatarError);
+    throw new Error("There was an error while updating the avatar");
+  }
+  return updatedUserWithAvatar;
 }
