@@ -130,6 +130,7 @@ function Toggle({ id }) {
   const { openId, open, close, setAnchorEl } = useContext(MenusContext);
 
   function handleClick(e) {
+    e.stopPropagation();
     const button = e.currentTarget;
     if (!openId || openId !== id) {
       setAnchorEl(button); // 👈 tell Menus which element to track
@@ -148,8 +149,9 @@ function Toggle({ id }) {
 
 function List({ id, children }) {
   const { openId, position, close } = useContext(MenusContext);
-  const ref = useOutsideClick(close);
+  const ref = useOutsideClick(close, false);
   if (openId !== id) return null;
+  if (position === null) return null;
 
   return createPortal(
     <StyledList $position={position} ref={ref}>
